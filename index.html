@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador de Instalación de Cámaras</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2d5a8a;
+      --accent: #e8a838;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --text-muted: #6b7c93;
+      --border: #dfe3eb;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(30, 58, 95, 0.08);
+      --shadow-hover: 0 8px 30px rgba(30, 58, 95, 0.12);
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    header h1 { font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; }
+    header p { color: var(--text-muted); font-size: 1.1rem; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--accent);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .card h2::before { content: ''; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+    .field-group { margin-bottom: 1.25rem; }
+    .field-group:last-of-type { margin-bottom: 0; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
+    label span { color: var(--text-muted); font-weight: 400; font-size: 0.8rem; }
+    select, input[type="number"] {
+      width: 100%; padding: 0.75rem 1rem; font-size: 1rem;
+      border: 2px solid var(--border); border-radius: 8px;
+      background: var(--card); color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.15); }
+    .camera-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; align-items: end;
+      padding: 1rem; background: #fafbfc; border-radius: 8px; border: 1px solid var(--border);
+    }
+    @media (max-width: 480px) { .camera-row { grid-template-columns: 1fr; } }
+    .camera-row.sencilla { border-left: 4px solid #3498db; }
+    .camera-row.compleja { border-left: 4px solid #e74c3c; }
+    .camera-type { font-weight: 600; color: var(--primary); font-size: 0.9rem; }
+    .qty-input { display: flex; flex-direction: column; gap: 0.25rem; }
+    .qty-input label { font-size: 0.75rem; color: var(--text-muted); margin: 0; }
+    .price-display { font-family: 'SF Mono', monospace; font-size: 1rem; font-weight: 600; color: var(--primary); }
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 1.5rem 0; }
+    .summary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border-radius: var(--radius); padding: 1.5rem; }
+    .summary h2 { border-color: var(--accent); color: white; }
+    .summary h2::before { background: var(--accent); }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-label { font-size: 0.95rem; opacity: 0.9; }
+    .summary-value { font-family: 'SF Mono', monospace; font-size: 1.1rem; font-weight: 700; }
+    .summary-total { font-size: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--accent); margin-top: 0.5rem; }
+    .summary-total .summary-value { color: var(--accent); font-size: 1.5rem; }
+    .btn { width: 100%; padding: 1rem; font-size: 1rem; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--accent); color: var(--primary); }
+    .btn-primary:hover { background: #d4952e; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(232, 168, 56, 0.4); }
+    .btn-secondary { background: var(--primary); color: white; margin-top: 1rem; }
+    .btn-secondary:hover { background: var(--primary-light); }
+    .info-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 1rem; margin-top: 1rem; font-size: 0.85rem; color: #5d4e00; }
+    .info-box strong { color: var(--primary); }
+    footer { text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.85rem; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--success); color: white; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: var(--shadow-hover); z-index: 1000; transform: translateY(100px); opacity: 0; transition: all 0.3s; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📷 Cotizador de Instalación de Cámaras</h1>
+      <p>Calcula el costo total de tu proyecto de videovigilancia</p>
+    </header>
+
+    <div class="grid">
+      <div>
+        <section class="card" id="insumos-section">
+          <h2>Insumos Base</h2>
+          <div class="field-group">
+            <label>Costo de insumos <span>(materiales, cableado, conectores, etc.)</span></label>
+            <input type="number" id="insumos" value="0" min="0" step="1000" aria-label="Costo de insumos">
+          </div>
+          <div class="field-group">
+            <label>Margen de ganancia <span>(porcentaje sobre insumos)</span></label>
+            <select id="margen" aria-label="Margen de ganancia">
+              <option value="0.2">20%</option>
+              <option value="0.3" selected>30%</option>
+              <option value="0.4">40%</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card" id="camaras-section">
+          <h2>Cámaras a Instalar</h2>
+          <div id="camaras-container">
+            <!-- Se llena dinámicamente -->
+          </div>
+          <div class="info-box" style="margin-top: 1rem;">
+            <strong>💡 Nota:</strong> Selecciona el <strong>tipo de cámara</strong> (sencilla/compleja), la <strong>cantidad</strong> y el <strong>precio unitario</strong> de las opciones del catálogo (60k–90k sencillas, 100k–150k complejas).
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card summary" id="resumen-section">
+          <h2>Resumen de Cotización</h2>
+          <div class="summary-row">
+            <span class="summary-label">Insumos base</span>
+            <span class="summary-value" id="res-insumos">$0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Margen (<span id="res-margen-pct">30%</span>)</span>
+            <span class="summary-value" id="res-margen">$0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Subtotal insumos + margen</span>
+            <span class="summary-value" id="res-subtotal">$0</span>
+          </div>
+          <div class="divider"></div>
+          <div class="summary-row">
+            <span class="summary-label">Instalación cámaras (<span id="res-total-camaras">0</span> uds)</span>
+            <span class="summary-value" id="res-instalacion">$0</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span class="summary-label">TOTAL COTIZACIÓN</span>
+            <span class="summary-value" id="res-total">$0</span>
+          </div>
+        </section>
+
+        <button class="btn btn-primary" id="btn-copiar">📋 Copiar resumen al portapapeles</button>
+        <button class="btn btn-secondary" id="btn-limpiar">🗑️ Limpiar formulario</button>
+      </aside>
+    </div>
+
+    <footer>
+      Basado en hoja de cálculo COTIZADOR_CAMARAS.xlsx · Desarrollado para cotizaciones rápidas de videovigilancia
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ===== DATOS DE PRECIOS (extraídos del Excel) =====
+    // Opciones exactas del Excel para que el usuario elija
+    const OPCIONES_PRECIO = {
+      sencilla: [60000, 70000, 80000, 90000],
+      compleja: [100000, 110000, 120000, 130000, 140000, 150000]
+    };
+
+    // Valores por defecto (primer opción de cada tipo)
+    const PRECIO_DEFAULT = {
+      sencilla: 60000,
+      compleja: 100000
+    };
+
+    const TIPO_CAMARA = {
+      sencilla: { label: 'Sencilla (&lt; 3m altura)', priceKey: 'sencilla', color: '#3498db' },
+      compleja: { label: 'Compleja (&gt; 3m altura)', priceKey: 'compleja', color: '#e74c3c' }
+    };
+
+    // ===== ESTADO =====
+    let camaras = [
+      { id: 1, tipo: 'sencilla', cantidad: 0, precio: PRECIO_DEFAULT.sencilla },
+      { id: 2, tipo: 'compleja', cantidad: 0, precio: PRECIO_DEFAULT.compleja }
+    ];
+    let nextId = 3;
+
+    // ===== ELEMENTOS DOM =====
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    const insumosInput = $('#insumos');
+    const margenSelect = $('#margen');
+    const camarasContainer = $('#camaras-container');
+    const btnCopiar = $('#btn-copiar');
+    const btnLimpiar = $('#btn-limpiar');
+    const toast = $('#toast');
+
+    // Resumen
+    const resInsumos = $('#res-insumos');
+    const resMargenPct = $('#res-margen-pct');
+    const resMargen = $('#res-margen');
+    const resSubtotal = $('#res-subtotal');
+    const resTotalCamaras = $('#res-total-camaras');
+    const resInstalacion = $('#res-instalacion');
+    const resTotal = $('#res-total');
+
+    // ===== UTILIDADES =====
+    const fmt = (n) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+    const parseNum = (v) => Number(v) || 0;
+
+    function showToast(msg, isError = false) {
+      toast.textContent = msg;
+      toast.style.background = isError ? 'var(--danger)' : 'var(--success)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ===== RENDER =====
+    function renderCamaras() {
+      camarasContainer.innerHTML = '';
+      camaras.forEach((cam, idx) => {
+        const tipoInfo = TIPO_CAMARA[cam.tipo];
+        const price = cam.precio;
+        const total = price * cam.cantidad;
+
+        // Generar options del desplegable de precio
+        const precioOptions = OPCIONES_PRECIO[cam.tipo].map(p =>
+          `<option value="${p}" ${cam.precio === p ? 'selected' : ''}>${fmt(p)}</option>`
+        ).join('');
+
+        const div = document.createElement('div');
+        div.className = `camera-row ${cam.tipo}`;
+        div.innerHTML = `
+          <div>
+            <div class="camera-type">${tipoInfo.label}</div>
+            <select class="camera-tipo-select" data-id="${cam.id}" style="margin-top: 0.5rem; padding: 0.5rem; font-size: 0.85rem;">
+              <option value="sencilla" ${cam.tipo === 'sencilla' ? 'selected' : ''}>Sencilla (&lt; 3m)</option>
+              <option value="compleja" ${cam.tipo === 'compleja' ? 'selected' : ''}>Compleja (&gt; 3m)</option>
+            </select>
+          </div>
+          <div class="qty-input">
+            <label>Cantidad</label>
+            <input type="number" class="camera-qty" data-id="${cam.id}" value="${cam.cantidad}" min="0" max="999" step="1" style="padding: 0.5rem; font-size: 0.9rem;">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 140px;">
+            <label style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Precio unitario</label>
+            <select class="camera-precio-select" data-id="${cam.id}" style="padding: 0.5rem; font-size: 0.9rem;">
+              ${precioOptions}
+            </select>
+          </div>
+          <div class="price-display" style="text-align: right;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Subtotal</div>
+            ${cam.cantidad > 0 ? fmt(total) : '<span style="color:var(--text-muted)">—</span>'}
+            ${camaras.length > 2 ? `<button class="btn-remove" data-id="${cam.id}" style="margin-top: 0.5rem; padding: 0.25rem 0.5rem; font-size: 0.7rem; background: transparent; border: 1px solid var(--danger); color: var(--danger); border-radius: 4px; cursor: pointer;">Eliminar</button>` : ''}
+          </div>
+        `;
+        camarasContainer.appendChild(div);
+      });
+
+      // Botón añadir cámara
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn btn-secondary';
+      addBtn.style.marginTop = '1rem';
+      addBtn.textContent = '➕ Añadir otra cámara';
+      addBtn.onclick = addCamara;
+      camarasContainer.appendChild(addBtn);
+
+      // Event listeners
+      $$('.camera-tipo-select').forEach(sel => sel.onchange = e => onTipoChange(e.target.dataset.id, e.target.value));
+      $$('.camera-qty').forEach(inp => inp.oninput = e => updateCamara(e.target.dataset.id, { cantidad: parseInt(e.target.value) || 0 }));
+      $$('.camera-precio-select').forEach(sel => sel.onchange = e => updateCamara(e.target.dataset.id, { precio: parseInt(e.target.value) }));
+      $$('.btn-remove').forEach(btn => btn.onclick = e => removeCamara(e.target.dataset.id));
+    }
+
+    function onTipoChange(id, nuevoTipo) {
+      const cam = camaras.find(c => c.id == id);
+      if (!cam) return;
+      // Al cambiar tipo, resetear precio al default del nuevo tipo
+      updateCamara(id, { tipo: nuevoTipo, precio: PRECIO_DEFAULT[nuevoTipo] });
+      renderCamaras(); // Re-render para actualizar opciones de precio
+      renderResumen();
+    }
+
+    function renderResumen() {
+      const insumos = parseNum(insumosInput.value);
+      const margenPct = parseFloat(margenSelect.value);
+      const margen = insumos * margenPct;
+      const subtotal = insumos + margen;
+
+      let totalCamaras = 0;
+      let totalInstalacion = 0;
+      camaras.forEach(cam => {
+        if (cam.cantidad > 0) {
+          const price = cam.precio;
+          totalCamaras += cam.cantidad;
+          totalInstalacion += price * cam.cantidad;
+        }
+      });
+
+      const total = subtotal + totalInstalacion;
+
+      resInsumos.textContent = fmt(insumos);
+      resMargenPct.textContent = `${(margenPct * 100).toFixed(0)}%`;
+      resMargen.textContent = fmt(margen);
+      resSubtotal.textContent = fmt(subtotal);
+      resTotalCamaras.textContent = totalCamaras;
+      resInstalacion.textContent = fmt(totalInstalacion);
+      resTotal.textContent = fmt(total);
+    }
+
+    // ===== ACCIONES =====
+    function updateCamara(id, changes) {
+      const cam = camaras.find(c => c.id == id);
+      if (cam) { Object.assign(cam, changes); renderCamaras(); renderResumen(); }
+    }
+
+    function addCamara() {
+      camaras.push({ id: nextId++, tipo: 'sencilla', cantidad: 0, precio: PRECIO_DEFAULT.sencilla });
+      renderCamaras(); renderResumen();
+    }
+
+    function removeCamara(id) {
+      camaras = camaras.filter(c => c.id != id);
+      renderCamaras(); renderResumen();
+    }
+
+    function copiarResumen() {
+      const insumos = parseNum(insumosInput.value);
+      const margenPct = parseFloat(margenSelect.value);
+      const margen = insumos * margenPct;
+
+      let lineas = [
+        '=== COTIZACIÓN INSTALACIÓN CÁMARAS ===',
+        '',
+        `Insumos base: ${fmt(insumos)}`,
+        `Margen (${(margenPct*100).toFixed(0)}%): ${fmt(margen)}`,
+        `Subtotal insumos: ${fmt(insumos + margen)}`,
+        ''
+      ];
+
+      camaras.forEach(cam => {
+        if (cam.cantidad > 0) {
+          const price = cam.precio;
+          const tipoLabel = TIPO_CAMARA[cam.tipo].label;
+          lineas.push(`${cam.cantidad}x ${tipoLabel} @ ${fmt(price)} = ${fmt(price * cam.cantidad)}`);
+        }
+      });
+
+      if (lineas.length === 5) lineas.push('(Sin cámaras agregadas)');
+
+      const totalCamaras = camaras.reduce((s, c) => s + c.cantidad, 0);
+      const totalInstalacion = camaras.reduce((s, c) => s + (c.cantidad * c.precio), 0);
+      const total = insumos + margen + totalInstalacion;
+
+      lineas.push('', `TOTAL INSTALACIÓN: ${fmt(totalInstalacion)}`, `TOTAL COTIZACIÓN: ${fmt(total)}`);
+
+      navigator.clipboard.writeText(lineas.join('\n')).then(() => showToast('✅ Resumen copiado al portapapeles')).catch(() => showToast('❌ Error al copiar', true));
+    }
+
+    function limpiarFormulario() {
+      insumosInput.value = 1181000;
+      margenSelect.value = '0.3';
+      camaras = [
+        { id: 1, tipo: 'sencilla', cantidad: 0, precio: PRECIO_DEFAULT.sencilla },
+        { id: 2, tipo: 'compleja', cantidad: 0, precio: PRECIO_DEFAULT.compleja }
+      ];
+      nextId = 3;
+      renderCamaras(); renderResumen();
+      showToast('🧹 Formulario limpiado');
+    }
+
+    // ===== EVENTOS =====
+    insumosInput.oninput = renderResumen;
+    margenSelect.onchange = renderResumen;
+    btnCopiar.onclick = copiarResumen;
+    btnLimpiar.onclick = limpiarFormulario;
+
+    // ===== INICIALIZAR =====
+    renderCamaras();
+    renderResumen();
+  </script>
+</body>
+</html>
