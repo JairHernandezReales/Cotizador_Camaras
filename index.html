@@ -112,13 +112,14 @@
           <h2>Insumos Base</h2>
           <div class="field-group">
             <label>Costo de insumos <span>(materiales, cableado, conectores, etc.)</span></label>
-            <input type="number" id="insumos" value="0" min="0" step="1000" aria-label="Costo de insumos">
+            <input type="number" id="insumos" placeholder="0" min="0" step="1000" aria-label="Costo de insumos">
           </div>
           <div class="field-group">
             <label>Margen de ganancia <span>(porcentaje sobre insumos)</span></label>
             <select id="margen" aria-label="Margen de ganancia">
+              <option value="0" selected>0%</option>
               <option value="0.2">20%</option>
-              <option value="0.3" selected>30%</option>
+              <option value="0.3">30%</option>
               <option value="0.4">40%</option>
             </select>
           </div>
@@ -143,7 +144,7 @@
             <span class="summary-value" id="res-insumos">$0</span>
           </div>
           <div class="summary-row">
-            <span class="summary-label">Margen (<span id="res-margen-pct">30%</span>)</span>
+            <span class="summary-label">Margen (<span id="res-margen-pct">0%</span>)</span>
             <span class="summary-value" id="res-margen">$0</span>
           </div>
           <div class="summary-row">
@@ -193,11 +194,8 @@
     };
 
     // ===== ESTADO =====
-    let camaras = [
-      { id: 1, tipo: 'sencilla', cantidad: 0, precio: PRECIO_DEFAULT.sencilla },
-      { id: 2, tipo: 'compleja', cantidad: 0, precio: PRECIO_DEFAULT.compleja }
-    ];
-    let nextId = 3;
+    let camaras = [];
+    let nextId = 1;
 
     // ===== ELEMENTOS DOM =====
     const $ = (sel) => document.querySelector(sel);
@@ -373,13 +371,10 @@
     }
 
     function limpiarFormulario() {
-      insumosInput.value = 0;
+      insumosInput.value = '';
       margenSelect.value = '0.2';
-      camaras = [
-        { id: 1, tipo: 'sencilla', cantidad: 0, precio: PRECIO_DEFAULT.sencilla },
-        { id: 2, tipo: 'compleja', cantidad: 0, precio: PRECIO_DEFAULT.compleja }
-      ];
-      nextId = 3;
+      camaras = [];
+      nextId = 1;
       renderCamaras(); renderResumen();
       showToast('🧹 Formulario limpiado');
     }
