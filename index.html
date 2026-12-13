@@ -112,7 +112,7 @@
           <h2>Insumos Base</h2>
           <div class="field-group">
             <label>Costo de insumos <span>(materiales, cableado, conectores, etc.)</span></label>
-            <input type="number" id="insumos" placeholder="0" min="0" step="1000" aria-label="Costo de insumos">
+            <input type="number" id="insumos" min="0" step="1000" placeholder="0" aria-label="Costo de insumos">
           </div>
           <div class="field-group">
             <label>Margen de ganancia <span>(porcentaje sobre insumos)</span></label>
@@ -371,7 +371,7 @@
     }
 
     function limpiarFormulario() {
-      insumosInput.value = '';
+      insumosInput.value = 0;
       margenSelect.value = '0.2';
       camaras = [];
       nextId = 1;
